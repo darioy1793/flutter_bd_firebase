@@ -1,4 +1,5 @@
 
+import 'package:firebase_database/firebase_database.dart';
 import 'package:material_ui/material_ui.dart';
 
 class Guardarscreen extends StatelessWidget {
@@ -23,11 +24,16 @@ Widget formulario2(){
     TextField(controller: nombre,),
     TextField(controller: peso,),
 
-    ElevatedButton(onPressed: (){}, child: Text("Guradar"))
+    ElevatedButton(onPressed: ()=> guardar(id.text, nombre.text, peso.text), child: Text("Guradar"))
   ],);
+}
 
+Future<void> guardar(id, nombre, peso) async {
+  DatabaseReference ref = FirebaseDatabase.instance.ref("dinosaurios/$id");
 
-
-
-
+await ref.set({
+  "nombre": nombre,
+  "peso": double.parse(peso),
+  
+});
 }
