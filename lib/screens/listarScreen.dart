@@ -36,8 +36,12 @@ Widget lista(){
       final data = snapshot.data!;
       return ListView.builder( itemCount: data.length, itemBuilder:(context, index) {
         final dinosaurio = data[index];
-        return ListTile(
-          title: Text(dinosaurio['nombre']),
+        return Card(
+          child: ListTile(
+            title: Text(dinosaurio['nombre']),
+            trailing: Text(dinosaurio['peso'].toString()),
+            onTap: () => eliminar(dinosaurio['key'], context),
+          ),
         );
       },  );
 
@@ -45,4 +49,24 @@ Widget lista(){
       return CircularProgressIndicator();
     }
   },);
+}
+
+Future<void> eliminar(String id, context) async {
+   DatabaseReference ref = FirebaseDatabase.instance.ref("dinosaurios/$id");
+
+   showDialog(context: context, builder:(context) => 
+   AlertDialog(
+    title: Text("Advertencia"),
+    content: Text("Deseas eliminar este elemento"),
+    actions: [
+      TextButton(onPressed: ()=> Navigator.pop(context),  child: Text("No")),
+      FilledButton.icon(onPressed: () async { await ref.remove();
+      Navigator.pop(context);}, 
+      label: Text("Si"),
+      icon: Icon(Icons.delete),)
+    ],
+   )
+   ,);
+
+await ref.remove();
 }
